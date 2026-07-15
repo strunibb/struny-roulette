@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Рулетка гитарных боёв от школы «Струны будущего»: выбери уровень, получи случайный бой и закрепи его в тренировке." />
+  <meta name="theme-color" content="#060b14" />
+  <title>Рулетка гитарных боёв — Струны будущего</title>
+  <style>
+    :root{
+      --bg:#060b14;
+      --bg2:#0a1324;
+      --panel:rgba(255,255,255,.06);
+      --panel2:rgba(255,255,255,.04);
+      --line:rgba(255,255,255,.1);
+      --text:#f5f8ff;
+      --muted:#a9b7d3;
+      --accent:#42d6ff;
+      --accent2:#8e7dff;
+      --accent3:#5ef0b5;
+      --danger:#ff6eb3;
+      --shadow:0 24px 80px rgba(0,0,0,.45);
+      --radius:30px;
+      --radius2:22px;
+      --max:1380px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{
+      min-height:100vh;
+      font-family: Inter, Montserrat, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 10% 10%, rgba(66,214,255,.10), transparent 22%),
+        radial-gradient(circle at 90% 12%, rgba(142,125,255,.14), transparent 26%),
+        radial-gradient(circle at 50% 100%, rgba(94,240,181,.08), transparent 25%),
+        linear-gradient(180deg, #050913 0%, #08111f 48%, #050a12 100%);
+      overflow-x:hidden;
+    }
+
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      background:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size:34px 34px;
+      mask-image:linear-gradient(180deg, rgba(0,0,0,.55), transparent 85%);
+      opacity:.18;
+    }
+
+    .wrap{
+      max-width:var(--max);
+      margin:0 auto;
+      padding:28px 18px 54px;
+    }
+
+    .roulette{
+      position:relative;
+      overflow:hidden;
+      border-radius:36px;
+      border:1px solid var(--line);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      backdrop-filter:blur(18px);
+      -webkit-backdrop-filter:blur(18px);
+      box-shadow:var(--shadow);
+    }
+
+    .roulette::before,
+    .roulette::after{
+      content:"";
+      position:absolute;
+      width:320px;
+      height:320px;
+      border-radius:50%;
+      filter:blur(50px);
+      pointer-events:none;
+      opacity:.45;
+    }
+
+    .roulette::before{
+      top:-120px;
+      left:-90px;
+      background:radial-gradient(circle, rgba(66,214,255,.36), transparent 70%);
+    }
+
+    .roulette::after{
+      right:-100px;
+      bottom:-120px;
+      background:radial-gradient(circle, rgba(142,125,255,.34), transparent 70%);
+    }
+
+    .inner{
+      position:relative;
+      z-index:2;
+      padding:26px;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:18px;
+      margin-bottom:22px;
+      flex-wrap:wrap;
+    }
+
+    .heading{
+      max-width:760px;
+    }
+
+    .eyebrow{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:9px 14px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(255,255,255,.045);
+      font-size:12px;
+      font-weight:800;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+      color:#dce8ff;
+      margin-bottom:14px;
+    }
+
+    .eyebrow-dot{
+      width:8px;
+      height:8px;
+      border-radius:50%;
+      background:linear-gradient(90deg,var(--accent),var(--accent3));
+      box-shadow:0 0 18px rgba(66,214,255,.6);
+      flex:none;
+    }
+
+    h1{
+      margin:0 0 8px;
+      font-size:clamp(34px,4vw,58px);
+      line-height:.98;
+      letter-spacing:-.04em;
+      font-weight:900;
+    }
+
+    h1 span{
+      background:linear-gradient(90deg, #fff 0%, #a8ebff 38%, #c9bfff 100%);
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+    }
+
+    .sub{
+      margin:0;
+      color:var(--muted);
+      font-size:clamp(15px,1.7vw,18px);
+      line-height:1.55;
+      max-width:700px;
+    }
+
+    .modes{
+      display:inline-flex;
+      gap:8px;
+      padding:8px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(255,255,255,.04);
+      flex-wrap:wrap;
+    }
+
+    .mode-btn{
+      appearance:none;
+      border:none;
+      background:transparent;
+      color:var(--muted);
+      padding:12px 18px;
+      border-radius:999px;
+      font-weight:800;
+      cursor:pointer;
+      transition:.22s ease;
+      font-size:14px;
+      letter-spacing:.01em;
+    }
+
+    .mode-btn:hover{
+      background:rgba(255,255,255,.05);
+      color:var(--text);
+    }
+
+    .mode-btn.active{
+      color:#05131f;
+      background:linear-gradient(90deg,var(--accent),#98e7ff);
+      box-shadow:0 12px 28px rgba(66,214,255,.22);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);
+      gap:22px;
+      align-items:start;
+    }
+
+    .panel{
+      position:relative;
+      border-radius:30px;
+      border:1px solid rgba(255,255,255,.08);
+      background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03));
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+    }
+
+    .wheel-panel{
+      padding:22px;
+    }
+
+    .wheel-top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:18px;
+      flex-wrap:wrap;
+    }
+
+    .mini-stats{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .mini-pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      min-height:44px;
+      padding:10px 14px;
+      border-radius:999px;
+      background:rgba(255,255,255,.045);
+      border:1px solid rgba(255,255,255,.08);
+      color:#dbe9ff;
+      font-size:13px;
+      font-weight:700;
+    }
+
+    .mini-pill b{
+      color:#fff;
+      font-weight:900;
+    }
+
+    .wheel-stage{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:18px;
+    }
+
+    .wheel-box{
+      position:relative;
+      width:min(100%, 720px);
+      aspect-ratio:1/1;
+      display:grid;
+      place-items:center;
+    }
+
+    .wheel-glow{
+      position:absolute;
+      inset:7%;
+      border-radius:50%;
+      background:
+        radial-gradient(circle, rgba(66,214,255,.10), transparent 48%),
+        radial-gradient(circle at 50% 40%, rgba(142,125,255,.08), transparent 66%);
+      filter:blur(12px);
+    }
+
+    .outer-track{
+      position:absolute;
+      inset:1.8%;
+      border-radius:50%;
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow:
+        0 0 0 10px rgba(255,255,255,.02),
+        inset 0 0 40px rgba(255,255,255,.03),
+        0 0 45px rgba(66,214,255,.10);
+      pointer-events:none;
+    }
+
+    .outer-track::before{
+      content:"";
+      position:absolute;
+      inset:12px;
+      border-radius:50%;
+      border:2px dashed rgba(255,255,255,.08);
+      animation:drift 24s linear infinite;
+    }
+
+    @keyframes drift{
+      from{transform:rotate(0)}
+      to{transform:rotate(360deg)}
+    }
+
+    .pointer{
+      position:absolute;
+      top:12px;
+      left:50%;
+      transform:translateX(-50%);
+      z-index:4;
+      width:0;height:0;
+      border-left:20px solid transparent;
+      border-right:20px solid transparent;
+      border-bottom:38px solid #fff;
+      filter:drop-shadow(0 10px 20px rgba(66,214,255,.28));
+    }
+
+    .pointer::after{
+      content:"";
+      position:absolute;
+      left:50%;
+      top:10px;
+      transform:translateX(-50%);
+      width:11px;
+      height:11px;
+      border-radius:50%;
+      background:var(--accent);
+      box-shadow:0 0 22px var(--accent);
+    }
+
+    #rouletteCanvas{
+      width:100%;
+      height:100%;
+      display:block;
+      border-radius:50%;
+      transform:rotate(0deg);
+      transition:transform 5.8s cubic-bezier(.1,.84,.12,1);
+      will-change:transform;
+      filter:drop-shadow(0 24px 38px rgba(0,0,0,.35));
+    }
+
+    .hub{
+      position:absolute;
+      width:18%;
+      aspect-ratio:1/1;
+      border-radius:50%;
+      z-index:3;
+      display:grid;
+      place-items:center;
+      text-align:center;
+      font-size:13px;
+      font-weight:900;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      color:#eef9ff;
+      background:
+        radial-gradient(circle at 36% 30%, rgba(255,255,255,.95), rgba(255,255,255,.10) 26%, rgba(0,0,0,.26) 80%),
+        linear-gradient(135deg, rgba(66,214,255,.28), rgba(142,125,255,.22));
+      border:1px solid rgba(255,255,255,.16);
+      box-shadow:
+        inset 0 1px 10px rgba(255,255,255,.18),
+        0 16px 36px rgba(0,0,0,.28),
+        0 0 26px rgba(66,214,255,.16);
+    }
+
+    .wheel-actions{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:12px;
+      width:100%;
+    }
+
+    .spin-btn{
+      appearance:none;
+      border:none;
+      min-width:260px;
+      padding:18px 28px;
+      border-radius:18px;
+      font-size:18px;
+      font-weight:900;
+      color:#05131f;
+      background:linear-gradient(90deg,var(--accent),#9feaff 48%,var(--accent2));
+      box-shadow:
+        0 16px 36px rgba(66,214,255,.22),
+        0 0 28px rgba(142,125,255,.18);
+      cursor:pointer;
+      transition:.22s ease;
+    }
+
+    .spin-btn:hover:not(:disabled){
+      transform:translateY(-2px) scale(1.01);
+      box-shadow:
+        0 20px 44px rgba(66,214,255,.28),
+        0 0 34px rgba(142,125,255,.20);
+    }
+
+    .spin-btn:disabled{
+      opacity:.75;
+      cursor:not-allowed;
+      transform:none;
+    }
+
+    .tiny-note{
+      margin:0;
+      color:var(--muted);
+      font-size:13px;
+      text-align:center;
+    }
+
+    .result-panel{
+      padding:20px;
+    }
+
+    .result-card{
+      position:relative;
+      overflow:hidden;
+      min-height:100%;
+      border-radius:24px;
+      border:1px solid rgba(255,255,255,.08);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03));
+      padding:22px;
+    }
+
+    .result-card::before{
+      content:"";
+      position:absolute;
+      width:220px;
+      height:220px;
+      top:-90px;
+      right:-80px;
+      border-radius:50%;
+      background:radial-gradient(circle, rgba(66,214,255,.18), transparent 70%);
+      filter:blur(24px);
+      pointer-events:none;
+    }
+
+    .placeholder{
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:14px;
+      min-height:520px;
+    }
+
+    .placeholder h3{
+      margin:0;
+      font-size:30px;
+      line-height:1.02;
+      letter-spacing:-.03em;
+    }
+
+    .placeholder p,
+    .result-sub,
+    .motivation{
+      margin:0;
+      color:var(--muted);
+      line-height:1.6;
+    }
+
+    .result-sub{
+      font-size:15px;
+    }
+
+    .result-title{
+      margin:0 0 8px;
+      font-size:clamp(28px,3vw,40px);
+      line-height:1.02;
+      letter-spacing:-.04em;
+      font-weight:900;
+    }
+
+    .result-title span{
+      background:linear-gradient(90deg,#fff,#b2ecff 55%,#d0c5ff);
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+    }
+
+    .result-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin:18px 0 16px;
+    }
+
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:10px 14px;
+      border-radius:999px;
+      background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.08);
+      font-weight:800;
+      font-size:13px;
+      color:#e3efff;
+    }
+
+    .chip.hard{
+      background:rgba(255,110,179,.10);
+      border-color:rgba(255,110,179,.20);
+      color:#ffd5ea;
+    }
+
+    .chip.easy{
+      background:rgba(94,240,181,.09);
+      border-color:rgba(94,240,181,.18);
+      color:#d7fff0;
+    }
+
+    .motivation{
+      margin-top:4px;
+      color:#eef8ff;
+      font-weight:700;
+    }
+
+    .actions{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:20px;
+    }
+
+    .btn{
+      appearance:none;
+      border:none;
+      cursor:pointer;
+      border-radius:16px;
+      padding:14px 18px;
+      font-size:15px;
+      font-weight:900;
+      transition:.2s ease;
+    }
+
+    .btn-primary{
+      background:linear-gradient(90deg,var(--accent),#9ce9ff);
+      color:#04131e;
+      box-shadow:0 12px 28px rgba(66,214,255,.2);
+    }
+
+    .btn-primary:hover{transform:translateY(-1px)}
+    .btn-ghost{
+      background:rgba(255,255,255,.05);
+      color:#fff;
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .btn-ghost:hover{background:rgba(255,255,255,.08)}
+
+    .tracklist{
+      margin-top:20px;
+      padding-top:18px;
+      border-top:1px solid rgba(255,255,255,.08);
+    }
+
+    .tracklist-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:14px;
+      flex-wrap:wrap;
+    }
+
+    .tracklist-title{
+      margin:0;
+      font-size:18px;
+      font-weight:900;
+      letter-spacing:-.02em;
+    }
+
+    .count-badge{
+      padding:8px 12px;
+      border-radius:999px;
+      background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.08);
+      font-size:12px;
+      font-weight:900;
+      color:#dce8ff;
+    }
+
+    .pattern-list{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+
+    .pattern-pill{
+      padding:12px 14px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(255,255,255,.04);
+      color:#dce8ff;
+      font-size:13px;
+      font-weight:800;
+      line-height:1.25;
+      transition:.2s ease;
+    }
+
+    .pattern-pill.active{
+      color:#08131e;
+      background:linear-gradient(90deg,#baf1ff,#d4cbff);
+      border-color:transparent;
+      box-shadow:0 12px 26px rgba(66,214,255,.18);
+    }
+
+    .practice{
+      margin-top:24px;
+      padding:22px;
+      border-top:1px solid rgba(255,255,255,.08);
+      background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+    }
+
+    .practice-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      flex-wrap:wrap;
+      margin-bottom:20px;
+    }
+
+    .practice-title{
+      margin:0;
+      font-size:clamp(24px,3vw,34px);
+      line-height:1.04;
+      letter-spacing:-.03em;
+      font-weight:900;
+    }
+
+    .practice-title span{
+      color:var(--accent);
+      text-shadow:0 0 18px rgba(66,214,255,.15);
+    }
+
+    .practice-sub{
+      margin:6px 0 0;
+      color:var(--muted);
+    }
+
+    .timer-presets{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+
+    .preset-btn{
+      appearance:none;
+      border:1px solid rgba(255,255,255,.09);
+      background:rgba(255,255,255,.05);
+      color:#dce8ff;
+      border-radius:999px;
+      padding:10px 14px;
+      font:inherit;
+      font-size:13px;
+      font-weight:900;
+      cursor:pointer;
+      transition:.2s ease;
+    }
+
+    .preset-btn:hover{background:rgba(255,255,255,.09)}
+    .preset-btn.active{
+      color:#05131f;
+      background:linear-gradient(90deg,var(--accent),#98e7ff);
+      border-color:transparent;
+    }
+
+    .practice-grid{
+      display:grid;
+      grid-template-columns:minmax(250px,.72fr) minmax(0,1.28fr);
+      gap:16px;
+      align-items:stretch;
+    }
+
+    .timer-card,
+    .practice-plan{
+      border-radius:24px;
+      border:1px solid rgba(255,255,255,.08);
+      background:linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.025));
+    }
+
+    .timer-card{
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      text-align:center;
+      padding:26px 20px;
+    }
+
+    .timer-label{
+      color:var(--muted);
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.1em;
+      text-transform:uppercase;
+    }
+
+    .timer-value{
+      margin:8px 0 14px;
+      font-variant-numeric:tabular-nums;
+      font-size:clamp(48px,8vw,76px);
+      line-height:1;
+      font-weight:900;
+      letter-spacing:-.06em;
+      background:linear-gradient(90deg,#fff,#9ce9ff 55%,#cfc5ff);
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+    }
+
+    .timer-progress{
+      width:100%;
+      height:8px;
+      border-radius:999px;
+      background:rgba(255,255,255,.07);
+      overflow:hidden;
+      margin-bottom:18px;
+    }
+
+    .timer-progress-bar{
+      width:0;
+      height:100%;
+      border-radius:inherit;
+      background:linear-gradient(90deg,var(--accent),var(--accent3));
+      transition:width .25s linear;
+    }
+
+    .timer-actions{
+      display:flex;
+      gap:10px;
+      width:100%;
+    }
+
+    .timer-actions .btn{flex:1;padding:12px 14px}
+
+    .practice-plan{
+      padding:22px;
+    }
+
+    .practice-plan h4{
+      margin:0 0 14px;
+      font-size:20px;
+      font-weight:900;
+    }
+
+    .practice-steps{
+      display:grid;
+      gap:10px;
+      margin:0;
+      padding:0;
+      list-style:none;
+    }
+
+    .practice-step{
+      display:grid;
+      grid-template-columns:34px 1fr;
+      gap:12px;
+      align-items:center;
+      padding:12px;
+      border-radius:16px;
+      background:rgba(255,255,255,.035);
+      border:1px solid rgba(255,255,255,.06);
+      color:#dce8ff;
+      line-height:1.45;
+    }
+
+    .step-num{
+      display:grid;
+      place-items:center;
+      width:34px;
+      height:34px;
+      border-radius:12px;
+      color:#06131d;
+      background:linear-gradient(135deg,var(--accent),var(--accent3));
+      font-weight:900;
+    }
+
+    .timer-status{
+      min-height:24px;
+      margin:14px 0 0;
+      color:var(--muted);
+      font-size:14px;
+      font-weight:700;
+    }
+
+    .hidden{display:none !important}
+    .fade-in{animation:fadeIn .4s ease forwards}
+
+    @keyframes fadeIn{
+      from{opacity:0; transform:translateY(10px)}
+      to{opacity:1; transform:translateY(0)}
+    }
+
+    @media (max-width:1100px){
+      .grid{grid-template-columns:1fr}
+      .placeholder{min-height:340px}
+      .practice-grid{grid-template-columns:1fr}
+    }
+
+    @media (max-width:720px){
+      .wrap{padding:14px 10px 28px}
+      .inner{padding:16px}
+      .wheel-panel,.result-panel{padding:14px;border-radius:22px}
+      .result-card{padding:16px}
+      .topbar{margin-bottom:16px}
+      .modes{width:100%;justify-content:space-between}
+      .mode-btn{flex:1 1 auto;padding:12px 10px;text-align:center}
+      .wheel-top{justify-content:center}
+      .pointer{
+        top:8px;
+        border-left-width:15px;
+        border-right-width:15px;
+        border-bottom-width:28px;
+      }
+      .spin-btn{width:100%;min-width:0}
+      .actions{flex-direction:column}
+      .btn{width:100%}
+      .practice{padding:18px 14px}
+      .practice-head{align-items:flex-start}
+      .timer-presets{width:100%}
+      .preset-btn{flex:1}
+      .timer-actions{flex-direction:column}
+      .tracklist{padding-top:14px}
+    }
+
+    @media (prefers-reduced-motion:reduce){
+      *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="roulette">
+      <div class="inner">
+
+        <div class="topbar">
+          <div class="heading">
+            <div class="eyebrow"><span class="eyebrow-dot"></span>Струны будущего · интерактивный тренажёр</div>
+            <h1><span>Рулетка боёв</span></h1>
+            <p class="sub">Крути. Получай бой. Сразу отрабатывай его в песнях.</p>
+          </div>
+
+          <div class="modes" id="modeSwitch">
+            <button class="mode-btn active" type="button" data-mode="all" aria-pressed="true">Все бои</button>
+            <button class="mode-btn" type="button" data-mode="easy" aria-pressed="false">Лёгкие бои</button>
+            <button class="mode-btn" type="button" data-mode="hard" aria-pressed="false">Сложные бои</button>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="panel wheel-panel">
+            <div class="wheel-top">
+              <div class="mini-stats">
+                <div class="mini-pill">Режим: <b id="modeLabel">Все бои</b></div>
+                <div class="mini-pill">В рулетке: <b id="itemsLabel">24</b></div>
+              </div>
+            </div>
+
+            <div class="wheel-stage">
+              <div class="wheel-box">
+                <div class="wheel-glow"></div>
+                <div class="outer-track"></div>
+                <div class="pointer"></div>
+                <canvas id="rouletteCanvas" width="900" height="900" role="img" aria-label="Колесо со списком гитарных боёв"></canvas>
+                <div class="hub">Играй<br>ритм</div>
+              </div>
+
+              <div class="wheel-actions">
+                <button class="spin-btn" type="button" id="spinBtn">Крутить рулетку</button>
+                <p class="tiny-note">Пробел на клавиатуре — тоже крутит</p>
+              </div>
+            </div>
+          </div>
+
+          <aside class="panel result-panel">
+            <div class="result-card">
+              <div class="placeholder" id="placeholder">
+                <div class="eyebrow"><span class="eyebrow-dot"></span>Старт</div>
+                <h3>Нажми на кнопку</h3>
+                <p>Результат появится здесь.</p>
+              </div>
+
+              <div class="hidden" id="resultContent" aria-live="polite">
+                <div class="eyebrow"><span class="eyebrow-dot"></span>Результат</div>
+                <h2 class="result-title">Выпал: <span id="resultName">—</span></h2>
+                <p class="result-sub">Сегодня играем песни этим боем</p>
+
+                <div class="result-row">
+                  <div class="chip" id="resultModeChip">Режим</div>
+                  <div class="chip" id="resultCountChip">Боёв в списке: 0</div>
+                </div>
+
+                <p class="motivation" id="motivationText">Отлично. Теперь закрепи это в игре.</p>
+
+                <div class="actions">
+                  <button class="btn btn-primary" type="button" id="startPracticeBtn">Начать тренировку</button>
+                  <button class="btn btn-ghost" type="button" id="spinAgainBtn">Ещё раз</button>
+                </div>
+              </div>
+
+              <div class="tracklist">
+                <div class="tracklist-head">
+                  <h3 class="tracklist-title">Список режима</h3>
+                  <div class="count-badge" id="trackCount">24 боёв</div>
+                </div>
+                <div class="pattern-list" id="patternList"></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="practice hidden" id="practiceBlock">
+          <div class="practice-head">
+            <div>
+              <h3 class="practice-title">Тренировка боя <span id="practicePattern">—</span></h3>
+              <p class="practice-sub">Выберите время — не меньше одной минуты.</p>
+            </div>
+            <div class="timer-presets" id="timerPresets" aria-label="Длительность тренировки">
+              <button class="preset-btn active" type="button" data-minutes="1">1 мин</button>
+              <button class="preset-btn" type="button" data-minutes="2">2 мин</button>
+              <button class="preset-btn" type="button" data-minutes="3">3 мин</button>
+              <button class="preset-btn" type="button" data-minutes="5">5 мин</button>
+            </div>
+          </div>
+
+          <div class="practice-grid">
+            <div class="timer-card">
+              <div class="timer-label">Осталось</div>
+              <div class="timer-value" id="timerValue">01:00</div>
+              <div class="timer-progress" aria-hidden="true"><div class="timer-progress-bar" id="timerProgressBar"></div></div>
+              <div class="timer-actions">
+                <button class="btn btn-primary" type="button" id="timerToggleBtn">Старт</button>
+                <button class="btn btn-ghost" type="button" id="timerResetBtn">Сбросить</button>
+              </div>
+              <p class="timer-status" id="timerStatus" aria-live="polite">Приготовьте гитару и включите ровный счёт.</p>
+            </div>
+
+            <div class="practice-plan">
+              <h4>Как отработать бой</h4>
+              <ol class="practice-steps">
+                <li class="practice-step"><span class="step-num">1</span><span>Сначала сыграйте рисунок медленно на заглушённых струнах.</span></li>
+                <li class="practice-step"><span class="step-num">2</span><span>Сохраняйте одинаковую громкость и не останавливайте правую руку.</span></li>
+                <li class="practice-step"><span class="step-num">3</span><span>Добавьте знакомую последовательность аккордов и доведите минуту до конца.</span></li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const ROULETTE_PATTERNS = [
+      { id: "chetverka-mute", title: "Четвёрка с глушением", difficulty: "easy" },
+      { id: "shesterka-mute", title: "Шестёрка с глушением", difficulty: "easy" },
+      { id: "rock", title: "Рок", difficulty: "easy" },
+      { id: "shesterka", title: "Шестёрка", difficulty: "easy" },
+      { id: "perebor-chetverka", title: "Перебор четвёрка", difficulty: "easy" },
+      { id: "vosmerka", title: "Восьмёрка", difficulty: "easy" },
+      { id: "chetverka-accent", title: "Четвёрка с акцентом", difficulty: "easy" },
+      { id: "shesterka-division", title: "Шестёрка с делением", difficulty: "easy" },
+      { id: "vosmerka-division", title: "Восьмёрка с делением", difficulty: "easy" },
+      { id: "dvorovyy", title: "Дворовый", difficulty: "easy" },
+      { id: "vosmerka-mute", title: "Восьмёрка с глушкой", difficulty: "easy" },
+
+      { id: "reggi-s-glusheniem", title: "Регги с глушением", difficulty: "hard" },
+      { id: "club", title: "Клубный", difficulty: "hard" },
+      { id: "reggi-s-mertvymi", title: "Регги с мёртвыми", difficulty: "hard" },
+      { id: "club-advanced", title: "Клубный усложнённый", difficulty: "hard" },
+      { id: "valsovyy", title: "Вальсовый", difficulty: "hard" },
+      { id: "perebor-vosmerka", title: "Перебор восьмёрка", difficulty: "hard" },
+      { id: "eleven-with-mute", title: "11 с глушкой", difficulty: "hard" },
+      { id: "perebor-6", title: "Перебор 6", difficulty: "hard" },
+      { id: "hard-songs", title: "Усложнённые песни", difficulty: "hard" },
+      { id: "eleven", title: "Одиннадцать", difficulty: "hard" },
+      { id: "galop", title: "Галоп", difficulty: "hard" },
+      { id: "individual-charismatic", title: "Индивидуальные и харизматичные бои", difficulty: "hard" },
+      { id: "eleven-weak-beats", title: "Одиннадцать: слабые доли", difficulty: "hard" }
+    ];
+
+    const MOTIVATION_PHRASES = [
+      "Отлично. Теперь закрепи это в игре.",
+      "Этот бой уже должен звучать уверенно.",
+      "Не вспоминай — применяй.",
+      "Сейчас главное не теория, а ритм.",
+      "Пора перевести это в практику."
+    ];
+
+    const state = {
+      mode: "all",
+      isSpinning: false,
+      currentRotation: 0,
+      currentPattern: null,
+      timerDuration: 60,
+      timerRemaining: 60,
+      timerId: null,
+      timerRunning: false
+    };
+
+    const canvas = document.getElementById("rouletteCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const spinBtn = document.getElementById("spinBtn");
+    const spinAgainBtn = document.getElementById("spinAgainBtn");
+    const startPracticeBtn = document.getElementById("startPracticeBtn");
+
+    const placeholder = document.getElementById("placeholder");
+    const resultContent = document.getElementById("resultContent");
+    const resultName = document.getElementById("resultName");
+    const resultModeChip = document.getElementById("resultModeChip");
+    const resultCountChip = document.getElementById("resultCountChip");
+    const motivationText = document.getElementById("motivationText");
+
+    const modeLabel = document.getElementById("modeLabel");
+    const itemsLabel = document.getElementById("itemsLabel");
+    const trackCount = document.getElementById("trackCount");
+    const patternList = document.getElementById("patternList");
+
+    const practiceBlock = document.getElementById("practiceBlock");
+    const practicePattern = document.getElementById("practicePattern");
+    const timerPresets = document.getElementById("timerPresets");
+    const timerValue = document.getElementById("timerValue");
+    const timerProgressBar = document.getElementById("timerProgressBar");
+    const timerToggleBtn = document.getElementById("timerToggleBtn");
+    const timerResetBtn = document.getElementById("timerResetBtn");
+    const timerStatus = document.getElementById("timerStatus");
+
+    function getFilteredPatterns() {
+      if (state.mode === "easy") return ROULETTE_PATTERNS.filter(item => item.difficulty === "easy");
+      if (state.mode === "hard") return ROULETTE_PATTERNS.filter(item => item.difficulty === "hard");
+      return ROULETTE_PATTERNS;
+    }
+
+    function getModeText(mode = state.mode) {
+      if (mode === "easy") return "Лёгкие бои";
+      if (mode === "hard") return "Сложные бои";
+      return "Все бои";
+    }
+
+    function wrapText(text, maxLen = 14) {
+      const words = text.split(" ");
+      const lines = [];
+      let line = "";
+
+      words.forEach(word => {
+        const test = line ? `${line} ${word}` : word;
+        if (test.length > maxLen) {
+          if (line) lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      });
+
+      if (line) lines.push(line);
+      return lines.slice(0, 3);
+    }
+
+    function updateMeta() {
+      const list = getFilteredPatterns();
+      modeLabel.textContent = getModeText();
+      itemsLabel.textContent = list.length;
+      trackCount.textContent = `${list.length} ${plural(list.length, ["бой", "боя", "боёв"])}`;
+    }
+
+    function renderPatternList(activeId = null) {
+      const list = getFilteredPatterns();
+      patternList.innerHTML = "";
+
+      list.forEach(item => {
+        const el = document.createElement("div");
+        el.className = "pattern-pill" + (activeId === item.id ? " active" : "");
+        el.textContent = item.title;
+        patternList.appendChild(el);
+      });
+    }
+
+    function drawWheel(patterns) {
+      const size = canvas.width;
+      const center = size / 2;
+      const radius = size * 0.46;
+      const innerRadius = size * 0.16;
+
+      ctx.clearRect(0, 0, size, size);
+
+      if (!patterns.length) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(center, center, radius, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255,.06)";
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "rgba(255,255,255,.10)";
+        ctx.stroke();
+        ctx.fillStyle = "#f5f8ff";
+        ctx.textAlign = "center";
+        ctx.font = "900 36px Inter, sans-serif";
+        ctx.fillText("Нет боёв", center, center);
+        ctx.restore();
+        return;
+      }
+
+      const angleStep = Math.PI * 2 / patterns.length;
+      const palette = [
+        ["#0ea5e9","#42d6ff"],
+        ["#7c3aed","#8e7dff"],
+        ["#10b981","#5ef0b5"],
+        ["#ec4899","#ff6eb3"],
+        ["#2563eb","#6db7ff"],
+        ["#8b5cf6","#ccb5ff"]
+      ];
+
+      for (let i = 0; i < patterns.length; i++) {
+        const start = -Math.PI / 2 + i * angleStep;
+        const end = start + angleStep;
+
+        const gradient = ctx.createLinearGradient(
+          center + Math.cos(start) * radius,
+          center + Math.sin(start) * radius,
+          center + Math.cos(end) * radius,
+          center + Math.sin(end) * radius
+        );
+        const colors = palette[i % palette.length];
+        gradient.addColorStop(0, colors[0]);
+        gradient.addColorStop(1, colors[1]);
+
+        ctx.beginPath();
+        ctx.moveTo(center, center);
+        ctx.arc(center, center, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = gradient;
+        ctx.fill();
+
+        ctx.save();
+        ctx.strokeStyle = "rgba(255,255,255,.16)";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+
+        const mid = start + angleStep / 2;
+        ctx.save();
+        ctx.translate(center, center);
+        ctx.rotate(mid);
+
+        ctx.fillStyle = "#f8fbff";
+        ctx.textAlign = "right";
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = "rgba(0,0,0,.24)";
+
+        const lines = wrapText(patterns[i].title, patterns.length > 16 ? 10 : patterns.length > 12 ? 12 : 15);
+        const fontSize = patterns.length > 18 ? 14 : patterns.length > 12 ? 16 : 20;
+        const lineHeight = fontSize + 5;
+        const textRadius = patterns.length > 18 ? radius - 34 : radius - 42;
+
+        ctx.font = `900 ${fontSize}px Inter, sans-serif`;
+
+        const startY = -(lines.length - 1) * lineHeight / 2;
+        lines.forEach((line, idx) => {
+          ctx.fillText(line, textRadius, startY + idx * lineHeight);
+        });
+
+        ctx.restore();
+      }
+
+      ctx.save();
+      const hubGradient = ctx.createRadialGradient(center, center, 10, center, center, innerRadius);
+      hubGradient.addColorStop(0, "rgba(255,255,255,.88)");
+      hubGradient.addColorStop(.22, "rgba(255,255,255,.28)");
+      hubGradient.addColorStop(1, "rgba(8,18,30,.98)");
+      ctx.beginPath();
+      ctx.arc(center, center, innerRadius, 0, Math.PI * 2);
+      ctx.fillStyle = hubGradient;
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = "rgba(255,255,255,.12)";
+      ctx.shadowBlur = 22;
+      ctx.shadowColor = "rgba(66,214,255,.12)";
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function showResult(pattern) {
+      state.currentPattern = pattern;
+
+      placeholder.classList.add("hidden");
+      resultContent.classList.remove("hidden");
+      resultContent.classList.add("fade-in");
+
+      resultName.textContent = pattern.title;
+      motivationText.textContent = MOTIVATION_PHRASES[Math.floor(Math.random() * MOTIVATION_PHRASES.length)];
+
+      resultModeChip.textContent = pattern.difficulty === "hard" ? "Сложный бой" : "Легкий бой";
+      resultModeChip.className = `chip ${pattern.difficulty === "hard" ? "hard" : "easy"}`;
+
+      resultCountChip.textContent = `Боёв в списке: ${getFilteredPatterns().length}`;
+
+      renderPatternList(pattern.id);
+      practicePattern.textContent = pattern.title;
+    }
+
+    function formatTime(seconds) {
+      const minutes = Math.floor(seconds / 60);
+      const rest = seconds % 60;
+      return `${String(minutes).padStart(2, "0")}:${String(rest).padStart(2, "0")}`;
+    }
+
+    function updateTimerView() {
+      timerValue.textContent = formatTime(state.timerRemaining);
+      const elapsed = state.timerDuration - state.timerRemaining;
+      timerProgressBar.style.width = `${Math.min(100, elapsed / state.timerDuration * 100)}%`;
+      timerToggleBtn.textContent = state.timerRunning ? "Пауза" : (state.timerRemaining === 0 ? "Ещё минуту" : "Старт");
+    }
+
+    function stopTimer() {
+      if (state.timerId) window.clearInterval(state.timerId);
+      state.timerId = null;
+      state.timerRunning = false;
+      updateTimerView();
+    }
+
+    function setTimer(minutes) {
+      stopTimer();
+      const safeMinutes = Math.max(1, Number(minutes) || 1);
+      state.timerDuration = safeMinutes * 60;
+      state.timerRemaining = state.timerDuration;
+      timerStatus.textContent = "Приготовьте гитару и включите ровный счёт.";
+      timerPresets.querySelectorAll(".preset-btn").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.minutes) === safeMinutes);
+      });
+      updateTimerView();
+    }
+
+    function completeTimer() {
+      stopTimer();
+      timerProgressBar.style.width = "100%";
+      timerStatus.textContent = "Готово! Вы удержали бой до конца — теперь можно крутить ещё раз.";
+      if (navigator.vibrate) navigator.vibrate([120, 80, 120]);
+    }
+
+    function toggleTimer() {
+      if (state.timerRunning) {
+        stopTimer();
+        timerStatus.textContent = "Пауза. Продолжите, когда будете готовы.";
+        return;
+      }
+
+      if (state.timerRemaining === 0) setTimer(1);
+      state.timerRunning = true;
+      timerStatus.textContent = `Играйте «${state.currentPattern?.title || "выбранный бой"}» без остановки.`;
+      updateTimerView();
+
+      state.timerId = window.setInterval(() => {
+        state.timerRemaining = Math.max(0, state.timerRemaining - 1);
+        updateTimerView();
+        if (state.timerRemaining === 0) completeTimer();
+      }, 1000);
+    }
+
+    function revealPractice() {
+      if (!state.currentPattern) return;
+      practiceBlock.classList.remove("hidden");
+      practiceBlock.classList.add("fade-in");
+      practicePattern.textContent = state.currentPattern.title;
+      practiceBlock.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function spinWheel() {
+      if (state.isSpinning) return;
+
+      const patterns = getFilteredPatterns();
+      if (!patterns.length) return;
+
+      state.isSpinning = true;
+      spinBtn.disabled = true;
+      spinBtn.textContent = "Крутим...";
+
+      practiceBlock.classList.add("hidden");
+      stopTimer();
+
+      const selectedIndex = Math.floor(Math.random() * patterns.length);
+      const selectedPattern = patterns[selectedIndex];
+
+      const segmentDeg = 360 / patterns.length;
+      const target = 360 - (selectedIndex * segmentDeg + segmentDeg / 2);
+
+      const current = ((state.currentRotation % 360) + 360) % 360;
+      const extra = 360 * (5 + Math.floor(Math.random() * 2));
+      const delta = extra + ((target - current + 360) % 360);
+
+      state.currentRotation += delta;
+      canvas.style.transform = `rotate(${state.currentRotation}deg)`;
+
+      let finished = false;
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        canvas.removeEventListener("transitionend", done);
+        state.isSpinning = false;
+        spinBtn.disabled = false;
+        spinBtn.textContent = "Крутить рулетку";
+        showResult(selectedPattern);
+      };
+
+      canvas.addEventListener("transitionend", done, { once: true });
+      window.setTimeout(done, 6200);
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+
+      document.querySelectorAll(".mode-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === mode);
+        btn.setAttribute("aria-pressed", String(btn.dataset.mode === mode));
+      });
+
+      state.currentPattern = null;
+      placeholder.classList.remove("hidden");
+      resultContent.classList.add("hidden");
+      practiceBlock.classList.add("hidden");
+      stopTimer();
+
+      state.currentRotation = 0;
+      canvas.style.transition = "none";
+      canvas.style.transform = "rotate(0deg)";
+      void canvas.offsetWidth;
+      canvas.style.transition = "transform 5.8s cubic-bezier(.1,.84,.12,1)";
+
+      updateMeta();
+      renderPatternList();
+      drawWheel(getFilteredPatterns());
+    }
+
+    function plural(n, words) {
+      const mod10 = n % 10;
+      const mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return words[0];
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return words[1];
+      return words[2];
+    }
+
+    document.getElementById("modeSwitch").addEventListener("click", e => {
+      const btn = e.target.closest(".mode-btn");
+      if (!btn || state.isSpinning) return;
+      setMode(btn.dataset.mode);
+    });
+
+    spinBtn.addEventListener("click", spinWheel);
+    spinAgainBtn.addEventListener("click", spinWheel);
+    startPracticeBtn.addEventListener("click", revealPractice);
+    timerPresets.addEventListener("click", event => {
+      const button = event.target.closest(".preset-btn");
+      if (button) setTimer(button.dataset.minutes);
+    });
+    timerToggleBtn.addEventListener("click", toggleTimer);
+    timerResetBtn.addEventListener("click", () => setTimer(state.timerDuration / 60));
+
+    window.addEventListener("keydown", e => {
+      if (e.code === "Space") {
+        const tag = document.activeElement?.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        e.preventDefault();
+        spinWheel();
+      }
+    });
+
+    updateMeta();
+    renderPatternList();
+    drawWheel(getFilteredPatterns());
+    updateTimerView();
+  </script>
+</body>
+</html>
